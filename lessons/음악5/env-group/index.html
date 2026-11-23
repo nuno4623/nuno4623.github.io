@@ -93,7 +93,7 @@ section.step{background:var(--paper);border-radius:18px;padding:18px 18px 20px;m
 
   <section class="step">
     <h2><span class="num">1</span>서로의 노래 듣기</h2>
-    <p class="hint">한 사람씩 자기 노래를 틀고 가사를 붙여 불러 줘요. 듣고 나서 좋은 점을 한 가지씩 적고, 가장 기억에 남는 가락에 <b>★ 후렴 후보</b>를 눌러요.</p>
+    <p class="hint">이름을 쓰면 그 친구가 제출한 가사와 링크가 들어와요. 한 사람씩 자기 노래를 틀고 가사를 붙여 불러 줘요. 듣고 나서 좋은 점을 한 가지씩 적고, 가장 기억에 남는 가락에 <b>★ 후렴 후보</b>를 눌러요.</p>
     <div class="members" id="members"></div>
     <div class="tools" data-html2canvas-ignore="true"><button type="button" class="small ghost" id="addM">+ 모둠원 추가</button></div>
   </section>
@@ -187,6 +187,7 @@ function renderMembers(){
     <label class="lab" style="margin-top:6px">이 노래의 좋은 점</label><input type="text" class="pr" value="${esc(m.praise)}">`;
     const q=s=>d.querySelector(s);
     q('.nm').oninput=e=>{m.name=e.target.value;save();renderSlotOptions();preview()};
+    q('.nm').onchange=()=>pullByName(i);
     q('.ly').oninput=e=>{m.lyrics=e.target.value;save()};
     q('.lk').oninput=e=>{m.link=e.target.value.trim();save()};
     q('.mrow .small').onclick=()=>{if(/^https?:\/\//.test(m.link))window.open(m.link,'_blank','noopener');else toast('링크를 먼저 붙여넣어요')};
@@ -262,6 +263,28 @@ function preview(){
 function renderAll(){renderMembers();renderSlots();preview()}
 renderAll();renderChecks();
 
+/* name → pull that student's lyrics/link from the class sheet */
+let CLASS=null,CLASS_BAN='';
+function getClass(cb){
+  if(!GS){cb(null);return}
+  if(CLASS&&CLASS_BAN===S.ban){cb(CLASS);return}
+  run().withSuccessHandler(r=>{if(r.ok){CLASS=r.list;CLASS_BAN=S.ban}cb(r.ok?r.list:null)})
+    .withFailureHandler(()=>cb(null)).loadClass(S.ban);
+}
+function pullByName(i){
+  const m=S.members[i],nm=(m.name||'').replace(/\s/g,'');
+  if(!GS||!nm)return;
+  if(!S.ban){toast('반을 먼저 쓰면 친구 가사를 불러올 수 있어요');return}
+  getClass(list=>{
+    if(!list)return;
+    const hit=list.filter(x=>x.name.replace(/\s/g,'')===nm);
+    if(hit.length!==1){toast(hit.length?'같은 이름이 여러 명이에요. 위 버튼으로 골라 주세요':`${m.name} 친구의 개인 제출을 못 찾았어요. 직접 써 주세요`);return}
+    const x=hit[0];
+    if(m.lyrics.trim()&&m.lyrics.trim()!==x.lyrics.trim()&&!confirm(`${m.name} 친구가 제출한 가사로 바꿀까요?`))return;
+    m.lyrics=x.lyrics;if(x.link)m.link=x.link;save();renderMembers();toast(`${m.name} 친구 가사를 불러왔어요`);
+  });
+}
+
 /* load individual submissions — pick from class list */
 if(GS)document.getElementById('loadBtn').style.display='block';
 document.getElementById('loadBtn').onclick=function(){
@@ -270,6 +293,7 @@ document.getElementById('loadBtn').onclick=function(){
   const done=()=>{b.disabled=false;b.textContent='우리 반 개인 제출에서 고르기'};
   run().withSuccessHandler(r=>{done();
     if(!r.ok){toast(r.msg);return}
+    CLASS=r.list;CLASS_BAN=S.ban;
     if(!r.list.length){toast('이 반 제출이 없어요. 직접 써 주세요');return}
     openPicker(r.list);
   }).withFailureHandler(()=>{done();toast('불러오기가 안 돼요. 직접 써 주세요')})
