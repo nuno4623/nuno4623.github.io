@@ -116,6 +116,8 @@ input[type=range]{accent-color:var(--voice)}
 .item .ds{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .item button{padding:4px 9px;font-size:13px;background:#fff;flex:none}
 .item button.add{background:var(--c);color:#fff}
+.item button.fdel{background:#fff;color:var(--onair)}
+.item button.fdel:hover{background:#FBD5D6}
 .item.playing{outline:2px solid var(--c)}
 .empty{grid-column:1/-1;color:var(--mute);font-size:14px;padding:16px 4px}
 
@@ -282,10 +284,10 @@ const trackById = id => S.tracks.find(t => t.id === id);
 const projectEnd = () => S.clips.reduce((m, c) => Math.max(m, c.start + c.dur), 0);
 const tlSec = () => Math.max(LIMIT + 30, Math.ceil(projectEnd() + 30));
 
-function pushHistory() { hist.push(JSON.stringify({ tracks: S.tracks, clips: S.clips })); if (hist.length > 60) hist.shift(); }
+function pushHistory() { hist.push(JSON.stringify({ tracks: S.tracks, clips: S.clips, files: S.files })); if (hist.length > 60) hist.shift(); }
 function undo() {
   if (!hist.length) return toast('더 되돌릴 수 없어요');
-  const h = JSON.parse(hist.pop()); S.tracks = h.tracks; S.clips = h.clips;
+  const h = JSON.parse(hist.pop()); S.tracks = h.tracks; S.clips = h.clips; if (h.files) { S.files = h.files; if (tab === 'file') renderLib(); }
   if (sel && !clipById(sel)) sel = null;
   if (!trackById(S.selTrack)) S.selTrack = S.tracks[0]?.id;
   changed(true);
@@ -865,12 +867,25 @@ function renderLib() {
   if (!items.length) { g.innerHTML = '<div class="empty">아직 가져온 소리가 없어요. 오른쪽 위 <b>소리 파일 불러오기</b>로 mp3·wav 파일을 넣을 수 있어요. (저작권 걱정 없는 음악만 써요)</div>'; return; }
   for (const it of items) {
     const d = el('div', 'item'); d.style.setProperty('--c', `var(--${it.kind === 'file' ? 'file' : it.kind})`); d.draggable = true;
-    d.innerHTML = `<span class="ic">${it.ic}</span><div class="tx"><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.ds)}</div></div><button class="pv" title="미리 듣기">▶</button><button class="add" title="빨간 선 자리에 넣기">＋</button>`;
+    d.innerHTML = `<span class="ic">${it.ic}</span><div class="tx"><div class="nm">${esc(it.name)}</div><div class="ds">${esc(it.ds)}</div></div><button class="pv" title="미리 듣기">▶</button><button class="add" title="빨간 선 자리에 넣기">＋</button>${it.kind === 'file' ? '<button class="fdel" title="이 소리 지우기">🗑</button>' : ''}`;
     d.querySelector('.pv').onclick = () => preview(it.src, d);
     d.querySelector('.add').onclick = () => addFromLib(it.src, pos);
+    d.querySelector('.fdel')?.addEventListener('click', () => delFile(it.src));
     d.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', it.src); getBuf(it.src); });
     g.append(d);
   }
+}
+
+function delFile(src) {
+  const f = S.files.find(x => x.src === src); if (!f) return;
+  const n = S.clips.filter(c => c.src === src).length;
+  if (!confirm(n ? `'${f.name}'을(를) 지우면 트랙에 넣은 이 소리 조각 ${n}개도 함께 지워져요. 지울까요?` : `'${f.name}'을(를) 지울까요?`)) return;
+  stopPreview(); pushHistory();
+  S.files = S.files.filter(x => x.src !== src); S.clips = S.clips.filter(c => c.src !== src);
+  if (sel && !clipById(sel)) sel = null;
+  SAVED.delete(src);
+  if (DB) tx('bufs', 'readwrite', st => st.delete(src)).catch(() => {});
+  changed(true); renderLib(); toast('지웠어요. 실수했다면 Ctrl+Z로 되돌려요');
 }
 
 /* ================= 저장 (IndexedDB) ================= */
