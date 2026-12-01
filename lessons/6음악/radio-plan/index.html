@@ -20,7 +20,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-heigh
 .who{display:flex;flex-wrap:wrap;gap:10px;padding:14px 28px;background:var(--navy2);color:#fff;align-items:center}
 .who label{display:flex;align-items:center;gap:6px;font-size:14px}
 .who input[type=text],.who select{font:inherit;border:0;border-radius:6px;padding:6px 8px;width:56px}
-.who input.nm{width:110px}.who input.tm{width:150px}
+.who input.nm{width:110px}.who select.tm{width:92px}
 section{padding:22px 28px 6px;border-bottom:1px solid var(--line)}
 h2{font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:24px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
 h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--navy);color:#fff;font-size:18px}
@@ -62,7 +62,35 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7FB2F0;box-sh
 .copy{font:inherit;font-weight:700;border:0;border-radius:8px;padding:9px 14px;background:var(--navy);color:#fff;cursor:pointer}
 .row-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}
 .row-acts .hint{font-size:13px;color:var(--mute)}
-/* 듣고 이야기 */
+/* 탭 */
+.tabs{display:flex;gap:0;background:var(--navy2);padding:0 28px;border-top:1px solid #3A4D6E}
+.tabs button{font:inherit;font-weight:700;font-size:16px;border:0;background:transparent;color:#AFC0D8;padding:12px 18px;cursor:pointer;border-bottom:4px solid transparent}
+.tabs button.on{color:#fff;border-bottom-color:var(--red)}
+/* 듣고 평가하기 */
+.nowbox{display:grid;grid-template-columns:170px 1fr;gap:10px;background:var(--paper);border-radius:12px;padding:12px 14px;margin-bottom:6px}
+.nowbox select{font-weight:700;font-size:18px}
+.step{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.step h3{margin:0 0 6px;font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:21px;display:flex;align-items:baseline;gap:8px}
+.step h3 small{font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--mute)}
+.step .guide{margin-bottom:8px}
+.step.star{border-color:#F2C94C;background:#FFFCEF}
+.step.wish{border-color:#9ED9CF;background:#F2FBF9}
+.frame{font-size:17px;line-height:2.4;margin:0}
+.frame input{display:inline-block;width:190px;padding:5px 8px;margin:0 4px;border-width:0 0 2px;border-radius:6px 6px 0 0;background:#fff;vertical-align:baseline}
+.frame input.wide{width:330px}
+.moment{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;margin-top:8px}
+.moment .chips{margin:0}
+.chips button.mt.on{background:var(--sfx);border-color:var(--sfx)}
+.miss{border-color:var(--red)!important;box-shadow:0 0 0 3px #FBD5D6!important}
+.q input.need::placeholder{color:var(--red)}
+.fb{margin-top:10px}
+.fb .meta{font-size:14px;color:var(--mute);margin-bottom:6px}
+.fb ul{margin:4px 0 10px;padding-left:20px}
+.fb li{margin:3px 0}
+.fb h4{margin:8px 0 2px;font-size:15px}
+.mtags{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.mtags span{font-size:13px;background:var(--paper);border-radius:12px;padding:2px 10px}
+/* 점수 */
 .q{display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
 .q .qt{font-weight:500}
 .q .opts{display:flex;gap:4px}
@@ -75,12 +103,15 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7FB2F0;box-sh
 .b-img{background:var(--navy);color:#fff}
 .b-pad{background:var(--bgm);color:#fff}
 .saved{text-align:center;font-size:13px;color:var(--mute);padding-top:10px}
+#undoBtn{position:fixed;left:16px;bottom:16px;z-index:8;font:inherit;font-weight:700;font-size:15px;border:2px solid var(--navy);background:#fff;color:var(--navy);border-radius:24px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(15,22,35,.18)}
+#undoBtn:disabled{opacity:.35;cursor:default}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:22px;opacity:0;transition:opacity .25s;pointer-events:none;font-size:14px;z-index:9}
 #toast.show{opacity:1}
 @media (max-width:720px){
   .roles{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
   .frow{grid-template-columns:26px 1fr 80px 28px}.frow .fs{grid-column:2/4}
   .srow{grid-template-columns:1fr 1fr 28px}.srow .ln{grid-column:1/-1}.srow .sd{grid-column:1/3}.shead{display:none}
+  .frame input,.frame input.wide{width:100%;display:block;margin:2px 0}.nowbox{grid-template-columns:1fr}.moment{grid-template-columns:1fr}.q{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -95,9 +126,14 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7FB2F0;box-sh
     <label><input id="ban" type="text" inputmode="numeric" maxlength="2" aria-label="반">반</label>
     <label><input id="num" type="text" inputmode="numeric" maxlength="2" aria-label="번호">번</label>
     <label>이름 <input id="name" class="nm" type="text" maxlength="8"></label>
-    <label>모둠 <input id="team" class="tm" type="text" maxlength="12" placeholder="예: 3모둠"></label>
+    <label>모둠 <select id="team" class="tm" aria-label="내 모둠"><option value="">고르기</option><option>1모둠</option><option>2모둠</option><option>3모둠</option><option>4모둠</option><option>5모둠</option><option>6모둠</option><option>7모둠</option><option>8모둠</option></select></label>
   </div>
+  <nav class="tabs" data-html2canvas-ignore>
+    <button data-tab="plan" class="on">① 방송 기획</button>
+    <button data-tab="eval">② 듣고 평가하기</button>
+  </nav>
 
+  <div id="tabPlan">
   <section>
     <h2><span class="n">1</span>방송 주제 정하기</h2>
     <p class="guide">친구들과 이야기 나누고 주제를 골라요. 직접 써도 좋아요.</p>
@@ -137,27 +173,60 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7FB2F0;box-sh
     </div>
   </section>
 
-  <section>
-    <h2><span class="n">5</span>친구들 방송 듣고 이야기 나누기</h2>
-    <p class="guide">다른 모둠 방송을 듣고 알맞은 것을 골라요. 그렇게 생각한 까닭도 짧게 써요.</p>
-    <div class="two" style="max-width:520px;margin-bottom:6px;grid-template-columns:150px 1fr">
-      <div><span class="fl">들은 모둠</span><select id="lHeard"><option value="">고르기</option><option>1모둠</option><option>2모둠</option><option>3모둠</option><option>4모둠</option><option>5모둠</option><option>6모둠</option><option>7모둠</option><option>8모둠</option></select></div>
+  </div>
+
+  <div id="tabEval" hidden>
+  <section id="evalSec">
+    <h2><span class="n">5</span>친구들 방송 듣고 평가하기</h2>
+    <p class="guide">TV로 함께 들으면서 써요. 방송이 끝나면 2분 안에 마무리하고 <b>평가 제출</b>을 눌러요.</p>
+    <div class="nowbox">
+      <div><span class="fl">지금 듣는 모둠</span><select id="lHeard"><option value="">고르기</option><option>1모둠</option><option>2모둠</option><option>3모둠</option><option>4모둠</option><option>5모둠</option><option>6모둠</option><option>7모둠</option><option>8모둠</option></select></div>
       <div><span class="fl">방송 이름</span><input id="lTeam" type="text" maxlength="30"></div>
     </div>
-    <div id="qs"></div>
-    <div style="margin:12px 0"><span class="fl">이 방송에서 가장 좋았던 점</span><textarea id="lGood" maxlength="200"></textarea></div>
+
+    <div class="step">
+      <h3>👂 귀에 꽂힌 순간 <small>들으면서 써요</small></h3>
+      <p class="guide">기억에 남는 소리를 골라 <b>어떤 장면</b>이었는지 써요. 하나는 꼭, 두 번째는 쓰고 싶으면 써요.</p>
+      <div id="moments"></div>
+    </div>
+
+    <div class="step">
+      <h3>📝 한 줄 요약</h3>
+      <p class="frame">이 방송은 <input type="text" data-ev="topic" maxlength="20" placeholder="예: 복도 안전">에 대한 방송이고,<br>가장 전하고 싶은 말은 <input type="text" class="wide" data-ev="msg" maxlength="40" placeholder="예: 복도에서는 천천히 걷자">(이)에요.</p>
+    </div>
+
+    <div class="step star">
+      <h3>⭐ 별 하나 <small>칭찬해요</small></h3>
+      <p class="frame"><input type="text" data-ev="sScene" maxlength="20" placeholder="예: 상황극 장면">에서 <input type="text" data-ev="sSound" maxlength="20" placeholder="예: 빵빵 효과음">이(가) 나와서<br><input type="text" class="wide" data-ev="sFeel" maxlength="30" placeholder="예: 진짜 길에 서 있는 것 같은"> 느낌이 들었어요.</p>
+    </div>
+
+    <div class="step wish">
+      <h3>🌱 소원 하나 <small>이렇게 하면 더 좋겠어요</small></h3>
+      <p class="frame"><input type="text" data-ev="wPart" maxlength="20" placeholder="예: 퀴즈 코너">에서 <input type="text" class="wide" data-ev="wHow" maxlength="40" placeholder="예: 배경음악을 조금 작게"> 하면 더 좋겠어요.</p>
+    </div>
+
+    <div class="step">
+      <h3>✔ 점수</h3>
+      <p class="guide"><b>아주 잘했어요</b>를 고르면 어디서 그렇게 느꼈는지 꼭 써요.</p>
+      <div id="qs"></div>
+    </div>
+
     <div class="row-acts" data-html2canvas-ignore>
       <button class="copy" id="sendEval" style="background:var(--voice)">평가 제출</button>
-      <button class="addb" id="nextEval" style="margin:0" hidden>다른 모둠 평가하기</button>
+      <button class="addb" id="nextEval" style="margin:0" hidden>다음 모둠 평가하기</button>
       <span class="hint" id="sentList"></span>
     </div>
   </section>
 
-  <section style="border-bottom:0">
+  <section id="refSec" style="border-bottom:0">
     <h2><span class="n">6</span>돌아보기</h2>
-    <p class="guide">우리 모둠 방송에서 내가 맡은 일과, 다음에 더 잘하고 싶은 점을 써요.</p>
-    <textarea id="me" maxlength="300" style="min-height:80px"></textarea>
+    <p class="guide">친구들이 우리 방송에 남긴 별과 소원을 읽고, 우리 모둠이 고칠 점을 정해요.</p>
+    <button class="copy" id="loadFb" data-html2canvas-ignore>우리 모둠이 받은 별·소원 보기</button>
+    <div class="fb" id="fb"></div>
+    <div style="margin-top:12px"><span class="fl">친구들의 소원을 읽고, 우리 모둠이 고칠 한 가지</span><input id="fix" type="text" maxlength="80" placeholder="예: 배경음악 크기를 줄여서 대사가 잘 들리게 하기"></div>
+    <div style="margin-top:10px"><span class="fl">내가 맡은 일과, 다음에 더 잘하고 싶은 점</span><textarea id="me" maxlength="300" style="min-height:80px"></textarea></div>
   </section>
+  </div>
 
   <div class="foot" data-html2canvas-ignore>
     <a class="b-studio" id="goStudio" target="_blank" rel="noopener">라디오 스튜디오 열기</a>
@@ -166,6 +235,7 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:#7FB2F0;box-sh
   </div>
   <div class="saved" data-html2canvas-ignore id="saved">쓰는 내용은 이 기기에 자동으로 저장돼요.</div>
 </div>
+<button id="undoBtn" title="방금 바꾼 내용을 직전으로 되돌려요 (Ctrl+Z)" disabled>↶ 되돌리기</button>
 <div id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -189,7 +259,9 @@ const ROLES = [
   { k: 'dj', t: 'DJ', d: '방송 분위기 담당. 배경음악을 골라 알맞은 자리에 넣어요. 작가와 어떤 소리가 필요할지 의논해요.' },
   { k: 'sound', t: '음향 감독', d: '소리 마술사. 친구들 목소리를 녹음하고 상황에 맞는 효과음을 넣어요.' }
 ];
-const QS = ['방송 주제가 잘 드러났나요?', '목소리의 톤이나 빠르기가 알맞았나요?', '배경음악이 내용과 잘 어울렸나요?', '목소리와 음악 소리의 크기가 듣기 좋았나요?', '시작-중간-마무리가 자연스럽게 이어졌나요?'];
+const QS = ['방송 주제가 잘 전달됐나요?', '배경음악·효과음이 내용과 잘 어울렸나요?', '목소리와 소리 크기가 듣기 편했나요?'];
+const MTYPES = ['목소리', '배경음악', '효과음', '코너 전환'];
+const freshEv = () => ({ m: [{ t: '', x: '' }, { t: '', x: '' }], topic: '', msg: '', sScene: '', sSound: '', sFeel: '', wPart: '', wHow: '', s: [null, null, null], r: ['', '', ''] });
 const OPTS = ['아주 잘했어요', '잘했어요', '조금 아쉬워요'];
 
 function fresh() {
@@ -197,17 +269,40 @@ function fresh() {
     flow: [{ c: '오프닝', sec: 30, snd: '상쾌한 오프닝' }, { c: '', sec: 60, snd: '' }, { c: '', sec: 60, snd: '' }, { c: '엔딩', sec: 30, snd: '감동 엔딩' }],
     roles: { pd: '', writer: '', dj: '', sound: '' }, mine: '',
     script: [{ corner: '오프닝', who: '', line: '', snd: '상쾌한 오프닝' }, { corner: '', who: '', line: '', snd: '' }, { corner: '', who: '', line: '', snd: '' }],
-    lHeard: '', lTeam: '', sent: [], q: [null, null, null, null, null], qn: ['', '', '', '', ''], lGood: '', me: '' };
+    lHeard: '', lTeam: '', sent: [], ev: freshEv(), fix: '', me: '' };
 }
 let W = fresh();
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) W = Object.assign(fresh(), s); } catch (e) {}
 let st = 0;
-function save() { clearTimeout(st); st = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(W)); $('#saved').textContent = '저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }, 400); }
+/* 되돌리기: 1초 동안 쉬면 그 전 상태를 한 칸 저장 (최대 30칸, 새로고침해도 유지) */
+const UKEY = KEY + '-undo';
+let U = []; try { U = JSON.parse(localStorage.getItem(UKEY)) || []; } catch (e) {}
+let lastSnap = null, ct = 0;
+function updUndo() { $('#undoBtn').disabled = !U.length && JSON.stringify(W) === lastSnap; }
+function commitNow() {
+  clearTimeout(ct); const cur = JSON.stringify(W);
+  if (lastSnap === null) { lastSnap = cur; return; }
+  if (cur === lastSnap) return;
+  U.push(lastSnap); if (U.length > 30) U.shift(); lastSnap = cur;
+  try { localStorage.setItem(UKEY, JSON.stringify(U)); } catch (e) {}
+  updUndo();
+}
+function undoW() {
+  commitNow();
+  if (!U.length) { toast('더 되돌릴 수 없어요'); return; }
+  W = Object.assign(fresh(), JSON.parse(U.pop())); lastSnap = JSON.stringify(W);
+  try { localStorage.setItem(UKEY, JSON.stringify(U)); localStorage.setItem(KEY, lastSnap); } catch (e) {}
+  renderAllW(); updUndo(); toast('직전 내용으로 되돌렸어요');
+}
+function save() { clearTimeout(ct); ct = setTimeout(commitNow, 1000); $('#undoBtn').disabled = false; clearTimeout(st); st = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(W)); $('#saved').textContent = '저장됨 ' + new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); } catch (e) {} }, 400); }
 
 /* 공통 입력 */
-for (const k of ['grade', 'ban', 'num', 'name', 'team', 'topic', 'show', 'aim', 'lHeard', 'lTeam', 'lGood', 'me']) {
+if (!/^[1-8]모둠$/.test(W.team || '')) { const m = String(W.team || '').match(/[1-8]/); W.team = m ? m[0] + '모둠' : ''; }
+if (!W.ev || !Array.isArray(W.ev.s) || W.ev.s.length !== 3) W.ev = freshEv();
+const SIMPLE = ['grade', 'ban', 'num', 'name', 'team', 'topic', 'show', 'aim', 'lHeard', 'lTeam', 'fix', 'me'];
+for (const k of SIMPLE) {
   const e = $('#' + k); e.value = W[k] ?? '';
-  e.addEventListener('input', () => { W[k] = e.value; save(); if (k === 'topic') renderChips(); });
+  e.addEventListener('input', () => { W[k] = e.value; save(); if (k === 'topic') renderChips(); if (k === 'team') syncHeard(); e.classList.remove('miss'); });
 }
 
 /* 1 주제 */
@@ -233,7 +328,7 @@ function renderFlow() {
       if (inp.dataset.f === 'sec') inp.value = W.flow[i].sec;
       sumFlow(); save(); if (inp.dataset.f === 'c') cornerList();
     }));
-    row.querySelector('.del').onclick = () => { if (W.flow.length <= 1) return; W.flow.splice(i, 1); renderFlow(); save(); };
+    row.querySelector('.del').onclick = () => { if (W.flow.length <= 1) return; commitNow(); W.flow.splice(i, 1); renderFlow(); save(); commitNow(); };
   });
   sumFlow(); cornerList();
 }
@@ -271,7 +366,7 @@ function renderScript() {
   s.querySelectorAll('.srow').forEach(row => {
     const i = +row.dataset.i;
     row.querySelectorAll('input,textarea').forEach(inp => inp.addEventListener('input', () => { W.script[i][inp.dataset.f] = inp.value; if (inp.tagName === 'TEXTAREA') grow(inp); save(); }));
-    row.querySelector('.del').onclick = () => { if (W.script.length <= 1) return; W.script.splice(i, 1); renderScript(); save(); };
+    row.querySelector('.del').onclick = () => { if (W.script.length <= 1) return; commitNow(); W.script.splice(i, 1); renderScript(); save(); commitNow(); };
   });
   s.querySelectorAll('textarea').forEach(grow);
 }
@@ -295,16 +390,49 @@ $('#copyScript').onclick = async () => {
   toast('대본을 복사했어요. 스튜디오 → 대본 보기에 붙여 넣어요.');
 };
 
-/* 5 듣고 이야기 */
+/* 탭 */
+const TABKEY = KEY + '-tab';
+function setTab(t) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  $('#tabPlan').hidden = t !== 'plan'; $('#tabEval').hidden = t !== 'eval';
+  try { localStorage.setItem(TABKEY, t); } catch (e) {}
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { setTab(b.dataset.tab); window.scrollTo({ top: 0 }); });
+
+/* 5 듣고 평가하기 */
+function syncHeard() {
+  [...$('#lHeard').options].forEach(o => { if (o.value) { o.disabled = o.value === W.team; o.textContent = o.value + (o.value === W.team ? ' (우리 모둠)' : ''); } });
+  if (W.lHeard && W.lHeard === W.team) { W.lHeard = ''; $('#lHeard').value = ''; }
+}
+function renderMoments() {
+  $('#moments').innerHTML = W.ev.m.map((m, i) => `<div class="moment" data-i="${i}">
+    <div class="chips">${MTYPES.map(t => `<button class="mt${m.t === t ? ' on' : ''}" data-t="${t}">${t}</button>`).join('')}</div>
+    <input type="text" maxlength="50" placeholder="${i ? '(쓰고 싶으면) ' : ''}어떤 장면이었나요? 예: 퀴즈 정답 발표 때 두구두구" value="${esc(m.x)}"></div>`).join('');
+  $('#moments').querySelectorAll('.moment').forEach(row => {
+    const i = +row.dataset.i;
+    row.querySelectorAll('button').forEach(b => b.onclick = () => { W.ev.m[i].t = W.ev.m[i].t === b.dataset.t ? '' : b.dataset.t; renderMoments(); save(); });
+    row.querySelector('input').addEventListener('input', e => { W.ev.m[i].x = e.target.value; e.target.classList.remove('miss'); save(); });
+  });
+}
+function renderEvFields() {
+  document.querySelectorAll('[data-ev]').forEach(inp => { inp.value = W.ev[inp.dataset.ev] || ''; });
+}
+document.querySelectorAll('[data-ev]').forEach(inp => inp.addEventListener('input', () => { W.ev[inp.dataset.ev] = inp.value; inp.classList.remove('miss'); save(); }));
 function renderQs() {
   $('#qs').innerHTML = QS.map((q, i) => `<div class="q" data-i="${i}"><span class="qt">${i + 1}. ${q}</span>
-    <span class="opts">${OPTS.map((o, j) => `<button class="${W.q[i] === j ? 'on' : ''}" data-j="${j}">${o}</button>`).join('')}</span>
-    <input type="text" maxlength="80" placeholder="왜 그렇게 생각했나요?" value="${esc(W.qn[i])}"></div>`).join('');
+    <span class="opts">${OPTS.map((o, j) => `<button class="${W.ev.s[i] === j ? 'on' : ''}" data-j="${j}">${o}</button>`).join('')}</span>
+    <input type="text" maxlength="80" class="${W.ev.s[i] === 0 ? 'need' : ''}" placeholder="${W.ev.s[i] === 0 ? '어디서 그렇게 느꼈나요? (꼭 써요)' : '까닭 (쓰고 싶으면 써요)'}" value="${esc(W.ev.r[i])}"></div>`).join('');
   $('#qs').querySelectorAll('.q').forEach(row => {
     const i = +row.dataset.i;
-    row.querySelectorAll('button').forEach(b => b.onclick = () => { W.q[i] = +b.dataset.j; renderQs(); save(); });
-    row.querySelector('input').addEventListener('input', e => { W.qn[i] = e.target.value; save(); });
+    row.querySelectorAll('button').forEach(b => b.onclick = () => { W.ev.s[i] = +b.dataset.j; renderQs(); save(); if (W.ev.s[i] === 0 && !W.ev.r[i].trim()) row.querySelector('input').focus(); });
+    row.querySelector('input').addEventListener('input', e => { W.ev.r[i] = e.target.value; e.target.classList.remove('miss'); save(); });
   });
+}
+/* 받침에 따라 이/가 고르기 */
+function josa(w, a, b) {
+  const c = String(w).trim().slice(-1).charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) return w + ((c - 0xAC00) % 28 ? a : b);
+  return w + a + '(' + b + ')';
 }
 
 /* 저장·제출 */
@@ -312,6 +440,8 @@ $('#goStudio').href = STUDIO_URL;
 $('#saveImg').onclick = async () => {
   if (!W.name.trim()) { toast('이름을 먼저 써 주세요'); $('#name').focus(); return; }
   if (!window.html2canvas) { toast('이미지 저장 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+  const hp = $('#tabPlan').hidden, he = $('#tabEval').hidden;
+  $('#tabPlan').hidden = false; $('#tabEval').hidden = false; $('#evalSec').hidden = true;
   const tas = [...document.querySelectorAll('#sheet textarea')], keep = tas.map(t => t.style.height);
   tas.forEach(t => t.style.height = t.scrollHeight + 4 + 'px');
   try {
@@ -319,7 +449,7 @@ $('#saveImg').onclick = async () => {
     const a = document.createElement('a'); a.download = `라디오방송기획서_${W.grade}-${W.ban}-${W.num}_${W.name}.png`; a.href = cv.toDataURL('image/png'); a.click();
     toast('이미지를 저장했어요. 패들렛에 올려 주세요.');
   } catch (e) { toast('이미지를 만들지 못했어요. 한 번 더 눌러 주세요.'); }
-  finally { tas.forEach((t, i) => t.style.height = keep[i]); }
+  finally { tas.forEach((t, i) => t.style.height = keep[i]); $('#evalSec').hidden = false; $('#tabPlan').hidden = hp; $('#tabEval').hidden = he; }
 };
 $('#goPad').onclick = () => window.open(PADLET, '_blank');
 
@@ -334,26 +464,96 @@ async function postEval(d) {
     throw e;
   }
 }
+function need(el, msg) {
+  toast(msg); if (!el) return false;
+  el.classList.add('miss'); el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el.focus({ preventScroll: true }), 300);
+  return false;
+}
+function checkEval() {
+  const E = W.ev, mrows = document.querySelectorAll('.moment');
+  if (!W.lHeard) return need($('#lHeard'), '지금 듣는 모둠을 골라 주세요');
+  if (W.lHeard === W.team) return need($('#lHeard'), '우리 모둠 방송은 평가하지 않아요');
+  for (let i = 0; i < 2; i++) {
+    const m = E.m[i], has = m.t || m.x.trim();
+    if (i === 0 || has) {
+      if (!m.t) return need(mrows[i].querySelector('.chips'), `귀에 꽂힌 순간 ${i + 1}: 어떤 소리였는지 골라 주세요`);
+      if (!m.x.trim()) return need(mrows[i].querySelector('input'), `귀에 꽂힌 순간 ${i + 1}: 어떤 장면이었는지 써 주세요`);
+    }
+  }
+  const F = k => document.querySelector(`[data-ev="${k}"]`);
+  for (const [k, msg] of [['topic', '한 줄 요약: 무엇에 대한 방송인지 써 주세요'], ['msg', '한 줄 요약: 가장 전하고 싶은 말을 써 주세요'],
+    ['sScene', '별 하나: 어떤 장면이었는지 써 주세요'], ['sSound', '별 하나: 어떤 소리였는지 써 주세요'], ['sFeel', '별 하나: 어떤 느낌이 들었는지 써 주세요'],
+    ['wPart', '소원 하나: 어느 부분인지 써 주세요'], ['wHow', '소원 하나: 어떻게 하면 좋을지 써 주세요']]) if (!String(E[k] || '').trim()) return need(F(k), msg);
+  const rows = document.querySelectorAll('#qs .q');
+  for (let i = 0; i < 3; i++) {
+    if (E.s[i] === null) return need(rows[i].querySelector('.opts'), `점수 ${i + 1}번을 골라 주세요`);
+    if (E.s[i] === 0 && !E.r[i].trim()) return need(rows[i].querySelector('input'), `점수 ${i + 1}번: '아주 잘했어요'라고 느낀 까닭을 써 주세요`);
+  }
+  return true;
+}
 $('#sendEval').onclick = async () => {
   if (!EVAL_URL) return toast('선생님이 아직 제출 주소를 연결하지 않았어요');
   if (!W.ban.trim() || !W.num.trim() || !W.name.trim()) { toast('맨 위에 반·번호·이름을 먼저 써 주세요'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-  if (!W.lHeard) { toast('들은 모둠을 골라 주세요'); $('#lHeard').focus(); return; }
-  const miss = W.q.findIndex(v => v === null); if (miss >= 0) { toast(`${miss + 1}번 질문에 답을 골라 주세요`); return; }
+  if (!W.team) { need($('#team'), '맨 위에 우리 모둠을 골라 주세요'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (!checkEval()) return;
+  const E = W.ev, T = x => String(x).trim();
+  const moments = E.m.filter(m => m.t && T(m.x)).map(m => `[${m.t}] ${T(m.x)}`);
+  const d = { v: 2, grade: W.grade, ban: T(W.ban), num: T(W.num), name: T(W.name), team: W.team, heard: W.lHeard, show: T(W.lTeam),
+    moments, mtypes: E.m.filter(m => m.t && T(m.x)).map(m => m.t),
+    summary: `이 방송은 ${T(E.topic)}에 대한 방송이고, 가장 전하고 싶은 말은 '${T(E.msg)}'${/[가-힣]$/.test(T(E.msg)) ? josa(T(E.msg), '이에요', '예요').slice(T(E.msg).length) : '(이)에요'}.`,
+    star: `${T(E.sScene)}에서 ${josa(T(E.sSound), '이', '가')} 나와서 ${T(E.sFeel)} 느낌이 들었어요.`,
+    wish: `${T(E.wPart)}에서 ${T(E.wHow)} 하면 더 좋겠어요.`,
+    s: E.s, r: E.r.map(T) };
   const b = $('#sendEval'); b.disabled = true; b.textContent = '보내는 중…';
   try {
-    await postEval({ grade: W.grade, ban: W.ban.trim(), num: W.num.trim(), name: W.name.trim(), team: W.team.trim(), heard: W.lHeard, show: W.lTeam.trim(), q: W.q, qn: W.qn, good: W.lGood.trim() });
+    await postEval(d);
     if (!W.sent.includes(W.lHeard)) W.sent.push(W.lHeard); save(); renderSent();
     toast(`${W.lHeard} 평가를 제출했어요`); $('#nextEval').hidden = false;
   } catch (e) { toast('제출하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
   finally { b.disabled = false; b.textContent = '평가 제출'; }
 };
 $('#nextEval').onclick = () => {
-  Object.assign(W, { lHeard: '', lTeam: '', q: [null, null, null, null, null], qn: ['', '', '', '', ''], lGood: '' });
-  for (const k of ['lHeard', 'lTeam', 'lGood']) $('#' + k).value = ''; renderQs(); save(); $('#nextEval').hidden = true;
-  $('#lHeard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  commitNow();
+  W.lHeard = ''; W.lTeam = ''; W.ev = freshEv();
+  $('#lHeard').value = ''; $('#lTeam').value = ''; renderMoments(); renderEvFields(); renderQs(); save(); commitNow(); $('#nextEval').hidden = true;
+  $('#evalSec').scrollIntoView({ behavior: 'smooth' });
 };
 
-renderChips(); renderFlow(); renderRoles(); renderScript(); renderQs(); renderSent();
+/* 6 받은 별·소원 보기 */
+$('#loadFb').onclick = async () => {
+  if (!EVAL_URL) return toast('선생님이 아직 제출 주소를 연결하지 않았어요');
+  if (!W.ban.trim() || !W.team) { toast('맨 위에 반과 모둠을 먼저 써 주세요'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  const b = $('#loadFb'); b.disabled = true; b.textContent = '불러오는 중…';
+  try {
+    const q = new URLSearchParams({ action: 'feedback', grade: W.grade, ban: W.ban.trim(), team: W.team });
+    const j = await (await fetch(EVAL_URL + '?' + q)).json();
+    if (!j.ok) throw 0;
+    if (!j.open) { $('#fb').innerHTML = ''; toast('선생님이 아직 공개하지 않았어요. 조금만 기다려요!'); return; }
+    if (!j.n) { $('#fb').innerHTML = '<p class="fb meta">아직 우리 모둠 평가가 없어요.</p>'; return; }
+    const li = a => a.map(x => `<li>${esc(x)}</li>`).join('');
+    $('#fb').innerHTML = `<div class="meta">친구 ${j.n}명이 들었어요 · 주제 ${j.avg[0]} · 소리 어울림 ${j.avg[1]} · 듣기 편함 ${j.avg[2]} <span>(3점 만점)</span></div>
+      <h4>👂 친구들 귀에 꽂힌 소리</h4><div class="mtags">${Object.entries(j.moments).map(([k, v]) => `<span>${esc(k)} ${v}</span>`).join('')}</div>
+      <h4>📝 친구들이 이해한 우리 방송</h4><ul>${li(j.summaries)}</ul>
+      <h4>⭐ 별</h4><ul>${li(j.stars)}</ul>
+      <h4>🌱 소원</h4><ul>${li(j.wishes)}</ul>`;
+  } catch (e) { toast('불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+  finally { b.disabled = false; b.textContent = '우리 모둠이 받은 별·소원 보기'; }
+};
+
+function renderAllW() {
+  for (const k of SIMPLE) $('#' + k).value = W[k] ?? '';
+  renderChips(); renderFlow(); renderRoles(); renderScript(); renderMoments(); renderEvFields(); renderQs(); renderSent(); syncHeard();
+  $('#nextEval').hidden = true;
+}
+$('#undoBtn').onclick = undoW;
+addEventListener('pagehide', () => { try { localStorage.setItem(KEY, JSON.stringify(W)); } catch (e) {} });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undoW(); }
+});
+renderChips(); renderFlow(); renderRoles(); renderScript(); renderMoments(); renderEvFields(); renderQs(); renderSent(); syncHeard();
+let tab0 = 'plan'; try { tab0 = localStorage.getItem(TABKEY) || 'plan'; } catch (e) {}
+setTab(tab0 === 'eval' ? 'eval' : 'plan');
+lastSnap = JSON.stringify(W); updUndo();
 </script>
 </body>
 </html>
